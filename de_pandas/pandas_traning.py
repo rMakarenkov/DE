@@ -1,5 +1,3 @@
-from cgi import print_directory
-
 import pandas as pd
 
 series = pd.Series(data=[1, 2, 3, 4, 5],
@@ -31,7 +29,8 @@ print(df)
 # d        4        4        4
 # e        5        5        5,)
 
-df2 = pd.DataFrame(data=[[1,2,3,4], [5,6,7,8], [9,10,11,12], [13,14,15,16]], index=['a', 'b', 'c', 'd'],
+df2 = pd.DataFrame(data=[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]],
+                   index=['a', 'b', 'c', 'd'],
                    columns=['one', 'two', 'three', 'four'])
 
 print(df2)
@@ -42,7 +41,7 @@ print(df2)
 # d   13   14     15    16
 
 df2_2 = df2.T
-print(df2_2)
+df2_2.head()
 #        a  b   c   d
 # one    1  5   9  13
 # two    2  6  10  14
