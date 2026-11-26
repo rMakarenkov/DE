@@ -1,0 +1,14 @@
+junior:
+  &junior  # <- Убрали двоеточие с конца
+    position: 12
+    sake: 30000
+
+developers:
+  - junior:
+      <<: *junior
+  - Middle:
+      position: 12
+      sake: 30000
+  - Senior:
+      position: 12
+      sake: 30000

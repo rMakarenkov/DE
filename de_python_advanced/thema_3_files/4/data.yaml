@@ -1,0 +1,28 @@
+servers:
+  - name: "web-server-01"
+    specs:
+      ram: 16
+      cpu:
+        cores: 8
+        threads: 16
+      hdd:
+        type: "SSD"
+        size: 512
+  - name: "db-server-01"
+    specs:
+      ram: 64
+      cpu:
+        cores: 64
+        threads: 128
+      hdd:
+        type: "HDD"
+        size: 1024
+  - name: "db-server-02"
+    specs:
+      ram: 64
+      cpu:
+        cores: 64
+        threads: 128
+      hdd:
+        type: "HDD"
+        size: 1024

@@ -1,0 +1,5 @@
+servers_report:
+  count: 3
+  total_cores: 136
+  total_ram: 144
+  total_storages: 2560
