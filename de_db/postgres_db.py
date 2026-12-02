@@ -1,5 +1,4 @@
 import psycopg2
-import pandas as pd
 import datetime
 
 data_1 = datetime.datetime(2017, 8, 16, 6,35, tzinfo=datetime.timezone.utc)
