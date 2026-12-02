@@ -18,7 +18,6 @@ def main(data_path, report_path):
     with open(report_path, 'w') as f:
         writer = csv.DictWriter(f, fieldnames=target_columns, delimiter=',')
         writer.writeheader()
-        writer.writeheader()
         writer.writerows(result)
 
 if __name__ == "__main__":

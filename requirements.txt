@@ -1,2 +1,3 @@
 pandas
 pandasql
+dataclasses-json
