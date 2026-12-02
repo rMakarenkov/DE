@@ -16,5 +16,5 @@ print(df_inner)
 df_cross = df.merge(df_2, how='cross')
 print(df_cross)
 
-result = ps.sqldf(query = "SELECT * FROM df WHERE lkey >= 3")
+result = ps.sqldf(query="SELECT * FROM df WHERE lkey >= 3")
 print(result)
