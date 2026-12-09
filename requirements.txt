@@ -1,4 +1,5 @@
 pandas==2.3.3
 pandasql==0.7.3
 psycopg2-binary==2.9.13
-dataclasses-json
+dataclasses-json==0.6.7
+pyspark==4.2.1
