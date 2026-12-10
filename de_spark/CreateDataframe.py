@@ -1,93 +1,55 @@
 # Задачи:
-# 1) Заказы после 15 сентября 2023 года. Создайте DataFrame df_after_15sep, который содержит заказы, сделанные после этой даты и выведите содержимое.
-# 2) Количество товаров больше 1. Создайте DataFrame df_quantity_gt_1, где количество товаров превышает 1 и выведите содержимое.
-# 3) Цена товара больше 500. Создайте DataFrame df_price_gt_500, где цена товара превышает 500 и выведите содержимое.
-# 4) Заказы клиента "Анна". Создайте DataFrame df_anna_orders с заказами, сделанными клиентом с именем "Анна" и выведите содержимое.
-# 5) Заказы с товаром "Смартфон". Создайте DataFrame df_smartphone_orders с заказами, в названии товара которых содержится слово "Смартфон"  и выведите содержимое.
-
-
-from datetime import datetime
+# 1. Подсчитайте общее количество заказов для каждого клиента (total_orders), сохраните в df_orders_per_customer и напечатайте содержимое.
+# 2. Найдите суммарную стоимость заказов по каждой категории товаров (total_value), сохраните в df_total_by_category и напечатайте содержимое.
+# 3. Определите средний чек заказа для каждого дня (average_check), сохраните в df_avg_check_per_day и напечатайте содержимое.
+# 4. Выявите топ-3 самых продаваемых товара (по количеству), назовите колонку - total_quantity, отсортируйте по убыванию и сохраните в df_top_products и напечатайте содержимое.
+# 5. Рассчитайте процентное соотношение заказов по способам доставки (percentage), округлите до двух знаков и сохраните в df_delivery_percentage и напечатайте содержимое. Ожидаемые колонки — delivery_method, order_count, percentage. Результат отсортируйте по delivery_method.
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, split
-from pyspark.sql.types import (
-    StructType,
-    StructField,
-    IntegerType,
-    StringType,
-    DateType,
-    DoubleType,
-)
+from pyspark.sql.functions import col, count, sum, avg, desc, round, percent_rank, lit
+
 
 # Создаем SparkSession
-spark = SparkSession.builder.appName("DataFrameFilteringPractice").getOrCreate()
+spark = SparkSession.builder.appName("DataFrameGroupingAggregation").getOrCreate()
 
-schema = StructType(
-    [
-        StructField("order_id", IntegerType(), False),
-        StructField("customer_name", StringType(), False),
-        StructField("order_date", DateType(), False),
-        StructField(
-            "items",
-            StructType(
-                [
-                    StructField("product_name", StringType(), False),
-                    StructField("quantity", IntegerType(), False),
-                    StructField("price", DoubleType(), False),
-                ]
-            ),
-            False,
-        ),
-    ]
-)
-
+# Создаем расширенный DataFrame с данными о заказах
 data = [
-    (
-        1,
-        "Иван Петров",
-        datetime.strptime("2023-09-15", "%Y-%m-%d").date(),
-        ("Ноутбук", 1, 999.99),
-    ),
-    (
-        2,
-        "Анна Сидорова",
-        datetime.strptime("2023-09-16", "%Y-%m-%d").date(),
-        ("Смартфон", 2, 599.50),
-    ),
-    (
-        3,
-        "Елена Иванова",
-        datetime.strptime("2023-09-17", "%Y-%m-%d").date(),
-        ("Наушники", 3, 79.99),
-    ),
-    (
-        4,
-        "Анна Козлова",
-        datetime.strptime("2023-09-18", "%Y-%m-%d").date(),
-        ("Смартфон", 1, 699.99),
-    ),
-    (
-        5,
-        "Петр Смирнов",
-        datetime.strptime("2023-09-19", "%Y-%m-%d").date(),
-        ("Планшет", 1, 449.99),
-    ),
+    (1, "Иван Петров", "2023-09-15", "Ноутбук", "Электроника", 1, 999.99, "Курьер"),
+    (2, "Анна Сидорова", "2023-09-16", "Смартфон", "Электроника", 2, 599.50, "Самовывоз"),
+    (3, "Елена Иванова", "2023-09-17", "Наушники", "Аксессуары", 3, 79.99, "Почта"),
+    (4, "Анна Козлова", "2023-09-18", "Смартфон", "Электроника", 1, 699.99, "Курьер"),
+    (5, "Петр Смирнов", "2023-09-19", "Планшет", "Электроника", 1, 449.99, "Самовывоз"),
+    (6, "Иван Петров", "2023-09-20", "Чехол", "Аксессуары", 2, 19.99, "Почта"),
+    (7, "Анна Сидорова", "2023-09-20", "Зарядное устройство", "Аксессуары", 1, 29.99, "Самовывоз"),
+    (8, "Елена Иванова", "2023-09-21", "Смартфон", "Электроника", 1, 799.99, "Курьер")
 ]
 
+schema = ["order_id", "customer_name", "order_date", "product_name", "category", "quantity", "price", "delivery_method"]
 df = spark.createDataFrame(data, schema)
 
-df_after_15sep = df.filter(col('order_date') > '2023-09-15')
-df_quantity_gt_1 = df.filter(col('items')['quantity'] > 1)
-df_price_gt_500 = df.filter(col('items')['price'] > 500)
-df_anna_orders = df.filter(
-    split(
-        col('customer_name'), ' ')[0] == 'Анна')
-df_smartphone_orders = df.filter(col('items')['product_name'].contains('Смартфон'))
+df_orders_per_customer = df.groupBy('customer_name').agg(
+    count('*').alias('total_orders')
+)
+df_total_by_category = df.groupBy('category').agg(
+    sum(col('quantity') * col('price')).alias('total_value'),
+)
+df_avg_check_per_day = df.groupBy('order_date').agg(
+    avg(col('quantity') * col('price')).alias('average_check')
+)
+df_top_products = df.groupBy('product_name').agg(
+    sum('quantity').alias('total_quantity'),
+).orderBy(col('total_quantity').desc()).limit(3)
 
-df_after_15sep.show()
-df_quantity_gt_1.show()
-df_price_gt_500.show()
-df_anna_orders.show()
-df_smartphone_orders.show()
+total_order = df.count()
+
+df_delivery_percentage = df.groupBy('delivery_method').agg(
+    count('*').alias('order_count')
+).withColumn('percentage', round((col('order_count') / total_order) * 100, 2)).orderBy('delivery_method')
+
+df_orders_per_customer.show()
+df_total_by_category.show()
+df_avg_check_per_day.show()
+df_top_products.show()
+df_delivery_percentage.show()
 
 spark.stop()
